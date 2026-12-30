@@ -19,7 +19,7 @@ button{margin-top:12px;width:100%;padding:13px;font-size:17px;background:#f60;co
 <label>N° client Orange (si déjà client)</label><input name="numeroClientOrange">
 <label>N° Prise Optique (PTO), si logement déjà raccordé</label><input name="pto">
 <h3>Portabilité du numéro (facultatif)</h3>
-<div class="r"><div><label>Date de naissance</label><input name="naissance" type="date"></div><div><label>Lieu de naissance</label><input name="lieuNaissance"></div></div>
+<div class="r"><div><label>Date de naissance</label><input name="naissance" class="dt" type="text" inputmode="numeric" placeholder="JJ/MM/AAAA" maxlength="10" autocomplete="off"></div><div><label>Lieu de naissance</label><input name="lieuNaissance"></div></div>
 <div class="r"><div><label>Numéro à conserver</label><input name="numeroConserve" inputmode="tel"></div><div><label>Fournisseur actuel</label><input name="fai"></div></div>
 <label>RIO (12 caractères)</label><input name="rio" id="rio" maxlength="14" style="text-transform:uppercase"><div id="riom" style="font-size:13px"></div>
 <h3>2. Offre Fibre</h3>
@@ -35,11 +35,11 @@ button{margin-top:12px;width:100%;padding:13px;font-size:17px;background:#f60;co
 <label class="ck"><input type="checkbox" name="activationRapide"> Le client souhaite bénéficier du service dès qu'il pourra être activé (facturation de l'usage si rétractation dans les 14 jours)</label>
 <h3>Rendez-vous d'installation (facultatif)</h3>
 <label>Type de rendez-vous</label><select name="rdvType"><option value="">Aucun</option><option value="raccordement">Raccordement fibre (logement pas encore raccordé)</option><option value="experte">Installation Experte (logement déjà raccordé – 109 €, en supplément)</option></select>
-<div class="r"><div><label>Date souhaitée</label><input name="rdvDate" type="date"></div><div><label>Créneau</label><select name="rdvCreneau"><option value="matin">8h-12h</option><option value="apres">14h-18h</option></select></div></div>
+<div class="r"><div><label>Date souhaitée</label><input name="rdvDate" class="dt" type="text" inputmode="numeric" placeholder="JJ/MM/AAAA" maxlength="10" autocomplete="off"></div><div><label>Créneau</label><select name="rdvCreneau"><option value="matin">8h-12h</option><option value="apres">14h-18h</option></select></div></div>
 <h3>4. Mode de paiement</h3>
 <select name="paiement"><option value="mensuel">Je choisirai mon mode de paiement mensuel auprès de mon service client</option><option value="reutilise">Client Orange : réutiliser mes coordonnées bancaires</option></select>
 <h3>6. Signature</h3>
-<div class="r"><div><label>Fait à</label><input name="faitA" required></div><div><label>Le (date du jour, modifiable)</label><input name="date" type="date" required></div></div>
+<div class="r"><div><label>Fait à</label><input name="faitA" required></div><div><label>Le (date du jour, modifiable)</label><input name="date" class="dt" type="text" inputmode="numeric" placeholder="JJ/MM/AAAA" maxlength="10" autocomplete="off" required></div></div>
 <label class="ck"><input type="checkbox" name="accepte" required> Le client reconnaît avoir reçu et accepté les conditions générales d'abonnement, la documentation tarifaire et le récapitulatif contractuel (case obligatoire).</label>
 <label>Signature du client (obligatoire) – signer avec le doigt ou la souris</label>
 <canvas id="sig"></canvas><button type="button" class="g" id="clr">Effacer la signature</button>
@@ -157,7 +157,13 @@ const okRio=v=>/^\d{2}[PE][A-Z0-9]{6}.{3}$/.test(v);
 rio.addEventListener('input',()=>{const v=rio.value.replace(/\s/g,'').toUpperCase();rm.textContent=!v?'':okRio(v)?'✔ Format correct (à faire valider par l\'opérateur)':'✘ Format incorrect : 2 chiffres + P ou E + 6 caractères + 3 caractères de clé';rm.style.color=okRio(v)?'green':'#c00';});
 
 (function(){const dt=document.querySelector('input[name="date"]');if(!dt)return;
- const t=new Date();dt.value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');})();
+ const t=new Date();dt.value=String(t.getDate()).padStart(2,'0')+'/'+String(t.getMonth()+1).padStart(2,'0')+'/'+t.getFullYear();})();
+// saisie rapide des dates : on tape les chiffres, les / se mettent seuls
+document.querySelectorAll('input.dt').forEach(el=>el.addEventListener('input',()=>{
+ const v=el.value.replace(/\D/g,'').slice(0,8);let o=v.slice(0,2);if(v.length>2)o+='/'+v.slice(2,4);if(v.length>4)o+='/'+v.slice(4);el.value=o;}));
+// JJMM seul -> année courante (ou suivante si la date est passée) pour le rendez-vous
+function dateDigits(s,rdv){const v=(s||'').replace(/\D/g,'');if(rdv&&v.length===4){const t=new Date(),dd=+v.slice(0,2),mm=+v.slice(2,4);let y=t.getFullYear();if(new Date(y,mm-1,dd)<new Date(t.getFullYear(),t.getMonth(),t.getDate()))y++;return v+y;}return v;}
+
 
 const TARIF={s20:[17.99,10.99],s130:[19.99,14.99],voyage:[34.99,29.99]};
 function majMobile(){const f=document.getElementById('f'),o=f.offre.value,n=f.numeroClientOrange.value.trim(),m=f.offreMobile.value,t=document.getElementById('omt');
@@ -177,13 +183,13 @@ document.getElementById('f').addEventListener('submit',async e=>{e.preventDefaul
  if(!has){alert('La signature du client est obligatoire.');return;}
  const fd=new FormData(e.target),d=Object.fromEntries(fd.entries());
  d.accepte=!!fd.get('accepte');
- d.naissance=(d.naissance||'').split('-').reverse().join('');
- d.rdvDate=(d.rdvDate||'').split('-').reverse().join('');
+ d.naissance=dateDigits(d.naissance);
+ d.rdvDate=dateDigits(d.rdvDate,true);
  d.activationRapide=!!fd.get('activationRapide');
  ['decodeur4k','enreg100','enreg300','decodeurOption'].forEach(n=>d[n]=!!fd.get(n));
  d.rio=(d.rio||'').toUpperCase();
  if(d.rio&&!okRio(d.rio.replace(/\s/g,''))&&!confirm('Le RIO semble incorrect. Continuer quand même ?'))return;
- d.date=(d.date||'').split('-').reverse().join('');
+ d.date=dateDigits(d.date);
  d.signature=cv.toDataURL('image/png');
  const bytes=Uint8Array.from(atob(BASE64_PDF),c=>c.charCodeAt(0));
  const out=await remplirContrat(PDFLib,bytes,d);
