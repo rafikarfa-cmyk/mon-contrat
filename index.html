@@ -216,7 +216,7 @@ const cv=document.getElementById('sig'),cx=cv.getContext('2d');let dr=false,has=
 function rs(){const r=cv.getBoundingClientRect();cv.width=r.width*2;cv.height=r.height*2;cx.scale(2,2);cx.lineWidth=2.2;cx.lineCap='round';cx.strokeStyle='#0a1f8c';has=false;}
 rs();
 const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-cv.addEventListener('pointerdown',e=>{dr=true;cv.setPointerCapture(e.pointerId);const[p,q]=pos(e);cx.beginPath();cx.moveTo(p,q);});
+cv.addEventListener('pointerdown',e=>{dr=true;try{cv.setPointerCapture(e.pointerId);}catch(_){}const[p,q]=pos(e);cx.beginPath();cx.moveTo(p,q);});
 cv.addEventListener('pointermove',e=>{if(!dr)return;const[p,q]=pos(e);cx.lineTo(p,q);cx.stroke();has=true;});
 cv.addEventListener('pointerup',()=>dr=false);
 document.getElementById('clr').onclick=()=>{cx.clearRect(0,0,cv.width,cv.height);has=false;};
@@ -248,6 +248,7 @@ function setType(t){
  TYPE=t;document.getElementById('start').style.display=t?'none':'';document.getElementById('app').style.display=t?'':'none';
  document.getElementById('ttl').textContent=t?CONF[t].titre:'Contrat – formulaire client';
  if(!t)return;
+ if(typeof rs==='function')rs();   // le cadre de signature doit être redimensionné une fois visible
  document.querySelectorAll('#f [data-for]').forEach(el=>{el.style.display=el.dataset.for.split(' ').includes(t)?'':'none';});
  document.querySelectorAll('#f input,#f select').forEach(c=>{
   if(c.dataset.keep)return;
