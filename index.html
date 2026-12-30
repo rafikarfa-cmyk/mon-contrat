@@ -22,6 +22,16 @@ button{margin-top:12px;width:100%;padding:13px;font-size:17px;background:#f60;co
 <div class="r"><div><label>Date de naissance</label><input name="naissance" type="date"></div><div><label>Lieu de naissance</label><input name="lieuNaissance"></div></div>
 <div class="r"><div><label>Numéro à conserver</label><input name="numeroConserve" inputmode="tel"></div><div><label>Fournisseur actuel</label><input name="fai"></div></div>
 <label>RIO (12 caractères)</label><input name="rio" id="rio" maxlength="14" style="text-transform:uppercase"><div id="riom" style="font-size:13px"></div>
+<h3>2. Offre Fibre</h3>
+<label>Offre choisie</label><select name="offre"><option value="">Aucune</option><option value="lite">Série Spéciale Livebox Lite Fibre – 29,99 €/mois</option><option value="classic">Livebox Classic Fibre – 42,99 €/mois</option><option value="up">Livebox Up Fibre – 51,99 €/mois</option><option value="max">Livebox Max Fibre – 57,99 €/mois</option></select>
+<label class="ck"><input type="checkbox" checked disabled> Livebox (3 €/mois, incluse) – case obligatoire, cochée automatiquement avec l'offre</label>
+<label class="ck"><input type="checkbox" name="decodeur4k"> Décodeur TV UHD 4K (frais d'activation 40 €)</label>
+<label class="ck"><input type="checkbox" name="enreg100"> Enregistreur TV 100 heures</label>
+<label class="ck"><input type="checkbox" name="enreg300"> Enregistreur TV 300 heures (non cumulable avec Max)</label>
+<label class="ck"><input type="checkbox" name="decodeurOption"> Décodeur TV UHD 4K en option (5 €/mois, offres Cheat_Code)</label>
+<h3>Rendez-vous d'installation (facultatif)</h3>
+<label>Type de rendez-vous</label><select name="rdvType"><option value="">Aucun</option><option value="raccordement">Raccordement fibre (logement pas encore raccordé)</option><option value="experte">Installation Experte (logement déjà raccordé – 109 €, en supplément)</option></select>
+<div class="r"><div><label>Date souhaitée</label><input name="rdvDate" type="date"></div><div><label>Créneau</label><select name="rdvCreneau"><option value="matin">8h-12h</option><option value="apres">14h-18h</option></select></div></div>
 <h3>4. Mode de paiement</h3>
 <select name="paiement"><option value="mensuel">Je choisirai mon mode de paiement mensuel auprès de mon service client</option><option value="reutilise">Client Orange : réutiliser mes coordonnées bancaires</option></select>
 <h3>6. Signature</h3>
@@ -83,12 +93,34 @@ async function remplirContrat(PDFLib, basePdfBytes, d){
       String(d.numeroConserve).replace(/\D/g,'').slice(0,10).split('').forEach((c,k)=>txt(pg,c,382+k*10.5,312,9));
       txt(pg,d.fai,168,340,9);
       String(d.rio||'').replace(/\s/g,'').slice(0,12).split('').forEach((c,k)=>txt(pg,c,568+k*10.7,340,9)); }
+    if(d.rdvType && d.rdvDate){
+      const dg=String(d.rdvDate).replace(/\D/g,'').slice(0,8).split('');
+      const exp = d.rdvType==='experte';
+      const xs = exp ? [376,388,409,421,443,454,465,476] : [372,384,405,417,439,450,461,472];
+      const yb = exp ? 807 : 855;
+      if(exp) cross(pg,89,803); else cross(pg,89,835);
+      dg.forEach((c,k)=>txt(pg,c,xs[k],yb,9));
+      if(d.rdvCreneau==='matin') cross(pg, exp?497:491, exp?803:851);
+      else if(d.rdvCreneau==='apres') cross(pg, exp?557:551, exp?803:851);
+    }
     if(d.adresseFacturation) txt(pg,d.adresseFacturation,457,410,8.5);
     if(d.numeroClientOrange){ cross(pg,89,683); txt(pg,d.numeroClientOrange,460,679,9); }
     if(d.pto){ cross(pg,89,771); txt(pg,d.pto,692,767,9.5); }
 
     // ---- signature (pages 74, 75, 76 = index 13,14,15) ----
     if(d.accepte || d.signature || d.faitA || d.date){}
+  }
+  // ---- offre Fibre (pages 62-64) et équipements (pages 65-67) ----
+  if(d.offre){
+    const pos={lite:[212.5,235],classic:[497.5,245],up:[624,245],max:[752,245]}[d.offre];
+    if(pos) for(const i of [1,2,3]) if(pages[i]) cross(pages[i],pos[0],pos[1]);
+    for(const i of [4,5,6]){ const pg=pages[i]; if(!pg) continue;
+      cross(pg,86,233);                                   // Livebox (case obligatoire, incluse)
+      if(d.decodeur4k) cross(pg,86,355);
+      if(d.enreg100) cross(pg,86,418.5);
+      if(d.decodeurOption) cross(pg,86,505);
+      if(d.enreg300) cross(pg,468.5,234);
+    }
   }
   for(const i of [13,14,15]){
     const pg = pages[i]; if(!pg) continue;
@@ -127,6 +159,8 @@ document.getElementById('f').addEventListener('submit',async e=>{e.preventDefaul
  const fd=new FormData(e.target),d=Object.fromEntries(fd.entries());
  d.accepte=!!fd.get('accepte');
  d.naissance=(d.naissance||'').split('-').reverse().join('');
+ d.rdvDate=(d.rdvDate||'').split('-').reverse().join('');
+ ['decodeur4k','enreg100','enreg300','decodeurOption'].forEach(n=>d[n]=!!fd.get(n));
  d.rio=(d.rio||'').toUpperCase();
  if(d.rio&&!okRio(d.rio.replace(/\s/g,''))&&!confirm('Le RIO semble incorrect. Continuer quand même ?'))return;
  d.date=(d.date||'').split('-').reverse().join('');
