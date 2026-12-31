@@ -247,8 +247,10 @@ document.getElementById('f').addEventListener('submit',async e=>{e.preventDefaul
  d.signature=cv.toDataURL('image/png');
  let bytes;try{const r=await fetch(CONF[TYPE].pdf+'?v=1');if(!r.ok)throw 0;bytes=new Uint8Array(await r.arrayBuffer());}catch(e){alert('Contrat introuvable : vérifie ta connexion internet.');return;}
  const out=await CONF[TYPE].fill(PDFLib,bytes,d);
+ const fname='contrat_'+((d.nom||d.proSociete||d.proNom)||'client')+'.pdf';
+ if(window.__embed){parent.postMessage({evoContrat:1,name:fname,buf:out},'*');return;}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));
- a.download='contrat_'+((d.nom||d.proSociete||d.proNom)||'client')+'.pdf';a.click();});
+ a.download=fname;a.click();});
 </script><script>
 // ================= choix du contrat + contrats Professionnels =================
 var TYPE=null;
