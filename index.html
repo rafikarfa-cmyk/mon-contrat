@@ -31,6 +31,12 @@ button{margin-top:12px;width:100%;padding:13px;font-size:17px;background:#f60;co
 <h3>2. Offre Fibre</h3>
 <label>Offre choisie</label><select name="offre"><option value="">Aucune</option><option value="lite">Série Spéciale Livebox Lite Fibre – 29,99 €/mois</option><option value="classic">Livebox Classic Fibre – 42,99 €/mois</option><option value="up">Livebox Up Fibre – 51,99 €/mois</option><option value="max">Livebox Max Fibre – 57,99 €/mois</option><option value="cheat">Cheat_Code_Fibre_18_26 – 24,99 €/mois (18-26 ans)</option></select>
 <div id="fms" style="font-size:13px;color:#444;margin-top:6px"></div>
+<div id="promoBox" style="margin-top:12px"><label>Promotions à noter sur le contrat</label>
+<label class="ck"><input type="checkbox" name="pBienv"> ODR Bienvenue : −5 €/mois pendant 12 mois (nouveau client Fibre ou ADSL, hors Lite)</label>
+<label class="ck"><input type="checkbox" name="pLbMob"> Remise Livebox + Mobile pendant 12 mois (forfait mobile pris en même temps) : Classic −8 €, Up −2 €, Max 0 €</label>
+<label class="ck"><input type="checkbox" name="pResil"> Frais de résiliation remboursés par Orange (client qui résilie chez un autre opérateur)</label>
+<div id="pResilM" style="display:none"><label>Montant remboursé (150 € maximum)</label><input name="pResilMontant" type="number" min="0" max="150" inputmode="numeric" placeholder="ex. 100"></div>
+<div id="promoRes" style="font-size:14px;margin-top:8px"></div></div>
 <label class="ck"><input type="checkbox" checked disabled data-keep="1"> Livebox (3 €/mois, incluse) – case obligatoire, cochée automatiquement avec l'offre</label>
 <label class="ck"><input type="checkbox" name="decodeur4k"> Décodeur TV UHD 4K</label>
 <label class="ck"><input type="checkbox" name="enreg100"> Enregistreur TV 100 heures</label>
@@ -164,6 +170,7 @@ async function remplirContrat(PDFLib, basePdfBytes, d){
   if(d.offre){
     const pos={lite:[212.5,235],classic:[497.5,245],up:[624,245],max:[752,245],cheat:[425,726]}[d.offre];
     if(pos) for(const i of [1,2,3]) if(pages[i]) cross(pages[i],pos[0],pos[1]);
+    { const PL=promoLines(d); if(PL.length) for(const i of [1,2,3]) if(pages[i]){ txt(pages[i],'Promotions commerciales appliquées :',70,1128,8.5); PL.forEach((t,k)=>txt(pages[i],t.replace(/−/g,'-'),70,1141+k*12,8)); } }
     for(const i of [4,5,6]){ const pg=pages[i]; if(!pg) continue;
       cross(pg,86,233);                                   // Livebox (case obligatoire, incluse)
       if(d.decodeur4k) cross(pg,86,355);
@@ -539,5 +546,24 @@ setType(null);
   list.appendChild(r);upd();
  };
  ['offre','numeroClientOrange','offreMobile'].forEach(function(n){f.elements[n].addEventListener('input',upd);f.elements[n].addEventListener('change',upd);});
+})();
+</script><script>
+function promoLines(d){
+ var B={lite:29.99,classic:42.99,up:51.99,max:57.99},N={lite:'Livebox Lite',classic:'Livebox Classic',up:'Livebox Up',max:'Livebox Max'},fm=function(x){return x.toFixed(2).replace('.',',')+' €';},L=[],o=d.offre;
+ if(B[o]){
+  var r=0,det=[];
+  if(d.pBienv&&o!=='lite'){r+=5;det.push('ODR Bienvenue −5 €');}
+  if(d.pLbMob){var m={classic:8,up:2}[o]||0;if(m){r+=m;det.push('remise Livebox+Mobile −'+m+' €');}}
+  if(r>0)L.push('Promotion '+N[o]+' : '+fm(B[o]-r)+' TTC/mois pendant 12 mois, puis '+fm(B[o])+' TTC/mois ('+det.join(', ')+')');
+ }
+ if(d.pResil){var n=Math.min(150,Math.max(0,parseInt(d.pResilMontant)||0));L.push('Frais de résiliation remboursés par Orange : '+(n?'jusqu\'à '+n+' €':'jusqu\'à 150 €'));}
+ return L;
+}
+(function(){
+ var f=document.getElementById('f'),res=document.getElementById('promoRes');
+ function get(){return {offre:f.elements.offre.value,pBienv:f.elements.pBienv.checked,pLbMob:f.elements.pLbMob.checked,pResil:f.elements.pResil.checked,pResilMontant:f.elements.pResilMontant.value};}
+ function m(){var d=get();document.getElementById('pResilM').style.display=d.pResil?'block':'none';
+  var L=promoLines(d);res.innerHTML=L.length?'<div style="border:2px solid #f60;border-radius:8px;padding:10px 12px;background:#fff8f2"><b>Écrit sur le contrat :</b><br>'+L.join('<br>')+'</div>':'';}
+ ['offre','pBienv','pLbMob','pResil','pResilMontant'].forEach(function(n){f.elements[n].addEventListener('change',m);f.elements[n].addEventListener('input',m);});m();
 })();
 </script></body></html>
