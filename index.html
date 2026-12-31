@@ -134,8 +134,8 @@ async function remplirContrat(PDFLib, basePdfBytes, d){
   const txt = (pg,s,x,y,size=9.5,f=font)=>{ if(!s) return; const p=px(x,y); pg.drawText(String(s),{x:p.x,y:p.y,size,font:f,color:ink}); };
   const cross = (pg,x,y)=>{ const p=px(x,y); pg.drawText('X',{x:p.x-3,y:p.y-3,size:10,font:bold,color:ink}); };
   const digits = (pg,s,x0,step,y,n)=>{ String(s||'').replace(/\D/g,'').slice(0,n).split('').forEach((c,i)=>txt(pg,c,x0+i*step,y,9.5)); };
-  for(const i of COPIES){
-    const pg = pages[i];
+  const allP = doc.getPages();
+  for(const pg of [allP[58],allP[59],allP[60]]){   // 3 exemplaires de la page 1 : pages 59, 60, 61
     if(d.civilite==='M') cross(pg,60,263); else if(d.civilite==='Mme') cross(pg,117,263);
     txt(pg,d.nom,232,285); txt(pg,d.prenom,545,285);
     txt(pg,d.adresse,114,408);
