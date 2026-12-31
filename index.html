@@ -30,7 +30,7 @@ button{margin-top:12px;width:100%;padding:13px;font-size:17px;background:#f60;co
 <label>RIO (12 caractères)</label><input name="rio" id="rio" maxlength="14" style="text-transform:uppercase"><div id="riom" style="font-size:13px"></div>
 <h3>2. Offre Fibre</h3>
 <label>Offre choisie</label><select name="offre"><option value="">Aucune</option><option value="lite">Série Spéciale Livebox Lite Fibre – 29,99 €/mois</option><option value="classic">Livebox Classic Fibre – 42,99 €/mois</option><option value="up">Livebox Up Fibre – 51,99 €/mois</option><option value="max">Livebox Max Fibre – 57,99 €/mois</option><option value="cheat">Cheat_Code_Fibre_18_26 – 24,99 €/mois (18-26 ans)</option></select>
-<div style="font-size:13px;color:#444;margin-top:6px">Frais de mise en service de l'offre : <b>49 €</b> (appliqués si première souscription à une offre internet Orange).</div>
+<div id="fms" style="font-size:13px;color:#444;margin-top:6px"></div>
 <label class="ck"><input type="checkbox" checked disabled data-keep="1"> Livebox (3 €/mois, incluse) – case obligatoire, cochée automatiquement avec l'offre</label>
 <label class="ck"><input type="checkbox" name="decodeur4k"> Décodeur TV UHD 4K (frais d'activation du décodeur : 40 €)</label>
 <label class="ck"><input type="checkbox" name="enreg100"> Enregistreur TV 100 heures</label>
@@ -386,5 +386,15 @@ setType(null);
   });
   inp.addEventListener('blur',function(){setTimeout(hide,150);});
  });
+})();
+</script><script>
+(function(){
+ var f=document.getElementById('f'),el=document.getElementById('fms');
+ function maj(){
+  var dec=f.elements.decodeur4k.checked||f.elements.decodeurOption.checked;
+  el.innerHTML='Frais de mise en service de l\'offre : <b>'+(dec?'49':'39')+' €</b> '+(dec?'(décodeur TV activé)':'(décodeur TV non activé : remise de 10 € incluse)')+' – appliqués si première souscription à une offre internet Orange.';
+ }
+ ['decodeur4k','decodeurOption'].forEach(function(n){f.elements[n].addEventListener('change',maj);});
+ maj();
 })();
 </script></body></html>
