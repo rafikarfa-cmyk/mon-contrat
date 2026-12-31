@@ -23,7 +23,7 @@ button{margin-top:12px;width:100%;padding:13px;font-size:17px;background:#f60;co
 <label>E-mail</label><input name="email" type="email" required>
 <label>Adresse de facturation (si différente)</label><input name="adresseFacturation">
 <label>N° client Orange (si déjà client)</label><input name="numeroClientOrange">
-<label>N° Prise Optique (PTO), si logement déjà raccordé</label><input name="pto">
+
 <h3>Portabilité du numéro (facultatif)</h3>
 <div class="r"><div><label>Date de naissance</label><input name="naissance" class="dt" type="text" inputmode="numeric" placeholder="JJ/MM/AAAA" maxlength="10" autocomplete="off"></div><div><label>Lieu de naissance</label><input name="lieuNaissance"></div></div>
 <div class="r"><div><label>Numéro à conserver</label><input name="numeroConserve" inputmode="tel"></div><div><label>Fournisseur actuel</label><input name="fai"></div></div>
@@ -42,6 +42,7 @@ button{margin-top:12px;width:100%;padding:13px;font-size:17px;background:#f60;co
 <label class="ck"><input type="checkbox" name="activationRapide"> Le client souhaite bénéficier du service dès qu'il pourra être activé (facturation de l'usage si rétractation dans les 14 jours)</label>
 <h3>Rendez-vous d'installation (facultatif)</h3>
 <label>Type de rendez-vous</label><select name="rdvType"><option value="">Aucun</option><option value="experte">Installation Experte – 109 €</option><option value="auto">Auto-installation</option><option value="pto">PTO – branchement au PM, puis SMS d'Orange</option></select>
+<div id="ptoBox" style="display:none"><label>N° de la prise optique (PTO) – si tu arrives à retrouver le code</label><input name="pto" placeholder="ex. FI-12-AB-1234" autocomplete="off"></div>
 <div class="r"><div><label>Date souhaitée</label><input name="rdvDate" class="dt" type="text" inputmode="numeric" placeholder="JJ/MM/AAAA" maxlength="10" autocomplete="off"></div><div><label>Créneau</label><select name="rdvCreneau"><option value="matin">8h-12h</option><option value="apres">14h-18h</option></select></div></div>
 <h3>4. Mode de paiement</h3>
 <select name="paiement"><option value="mensuel">Je choisirai mon mode de paiement mensuel auprès de mon service client</option><option value="reutilise">Client Orange : réutiliser mes coordonnées bancaires</option></select>
@@ -147,7 +148,7 @@ async function remplirContrat(PDFLib, basePdfBytes, d){
       const exp = d.rdvType==='experte';
       const xs = exp ? [376,388,409,421,443,454,465,476] : [372,384,405,417,439,450,461,472];
       const yb = exp ? 807 : 855;
-      if(exp) cross(pg,89,803); else cross(pg,89,835);
+      if(exp) cross(pg,89,803); else if(!(d.rdvType==='pto'&&d.pto)) cross(pg,89,835);
       dg.forEach((c,k)=>txt(pg,c,xs[k],yb,9));
       if(d.rdvCreneau==='matin') cross(pg, exp?497:491, exp?803:851);
       else if(d.rdvCreneau==='apres') cross(pg, exp?557:551, exp?803:851);
@@ -435,7 +436,7 @@ setType(null);
  function m(){var n=Math.max(0,Math.min(19,parseInt(i.value)||0));t.textContent=n?n+' × 20 € = '+(n*20)+' € HT/mois':'';}
  i.addEventListener('input',m);m();})();
 </script><script>
-(function(){var f=document.getElementById('f'),sel=f.elements.rdvType,row=sel.nextElementSibling;
- function m(){var v=sel.value;row.style.display='';}
+(function(){var f=document.getElementById('f'),sel=f.elements.rdvType,row=document.getElementById('ptoBox').nextElementSibling;
+ function m(){var v=sel.value;row.style.display='';document.getElementById('ptoBox').style.display=(v==='pto')?'block':'none';}
  sel.addEventListener('change',m);m();})();
 </script></body></html>
