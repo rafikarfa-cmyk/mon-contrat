@@ -75,8 +75,8 @@ button{margin-top:12px;width:100%;padding:13px;font-size:17px;background:#f60;co
 <div style="font-size:13px;color:#444;margin-top:6px">Open Pro : la case de l'offre est cochée et le forfait mobile choisi est écrit dans la case « Offre(s) Open Pro souscrite(s) ».</div></div>
 <div data-for="cp"><label>Offre choisie</label><select name="offreCp"><option value="">Aucune</option><option value="cpf">Connect Pro Fibre – 96 € HT/mois (une ligne fixe)</option><option value="cpo">Connect Pro Open Fibre – Connect Pro Fibre + 1 ligne mobile incluse</option></select>
 <div id="cpOpen" style="display:none"><div class="r"><div><label>Forfait mobile inclus</label><select name="cpMob"><option value="">Choisir…</option><option value="in">initial – 5 Go</option><option value="es">essentiel – 30 Go</option><option value="eq">équilibre – 250 Go</option><option value="it">intense – 350 Go (Europe/USA/Canada)</option><option value="tr">travel – 500 Go (Europe/USA/Canada)</option></select></div><div><label>Terminal mobile</label><select name="cpTerm"><option value="avec">Avec terminal – engagement 24 mois</option><option value="sans">Sans terminal (forfait seul) – engagement 12 mois</option></select></div></div>
-<div id="cpPrix" style="font-size:13px;color:#444;margin-top:6px"></div></div></div>
-<div class="r"><div><label>Lignes fixes supplémentaires (0 à 19) – 20 € HT/ligne/mois</label><input name="cpLf" type="number" min="0" max="19" inputmode="numeric" placeholder="0"></div><div><label>Total lignes supplémentaires</label><div id="cpLfT" style="padding:10px 0;font-weight:bold"></div></div></div>
+<div id="cpPrix" style="font-size:13px;color:#444;margin-top:6px"></div></div>
+<div class="r"><div><label>Lignes fixes supplémentaires (0 à 19) – 20 € HT/ligne/mois</label><input name="cpLf" type="number" min="0" max="19" inputmode="numeric" placeholder="0"></div><div><label>Total lignes supplémentaires</label><div id="cpLfT" style="padding:10px 0;font-weight:bold"></div></div></div></div>
 </div>
 <h3>6. Signature</h3>
 <div class="r"><div><label>Fait à</label><input name="faitA" required></div><div><label>Le (date du jour, modifiable)</label><input name="date" class="dt" type="text" inputmode="numeric" placeholder="JJ/MM/AAAA" maxlength="10" autocomplete="off" required></div></div>
@@ -425,7 +425,7 @@ setType(null);
   var N={vx:'initial voix',in:'initial',es:'essentiel',eq:'équilibre',it:'intense',tr:'travel'},D={vx:'voix seule, sans data',in:'5 Go',es:'30 Go',eq:'250 Go',it:'350 Go',tr:'500 Go'},fm=function(x){return x.toFixed(2).replace('.',',').replace(',00','')+' €'};
   if(!o){e.innerHTML='';return;}
   var a=v==='opf'?[30,40]:[36,50],h='<div style="border:2px solid #f60;border-radius:8px;padding:10px 12px;margin-top:8px;background:#fff8f2;color:#111;font-size:14px;line-height:1.5"><b>Pack '+(v==='opf'?'Open Pro Fibre':'Open Pro Fibre Avancé')+' – engagement 24 mois</b><br>Mois 1 à 6 : <b>'+a[0]+' € HT/mois</b><br>À partir du 7e mois : <b>'+a[1]+' € HT/mois</b><br>Inclus : 1 ligne mobile'+(m?' <b>'+N[m]+'</b> ('+D[m]+', '+(t==='avec'?'avec terminal, 24':'sans terminal, 12')+' mois)':' (choisis le forfait ci-dessus)');
-  if(m){var p=F[t][m];h+='<div style="margin-top:6px"><b>Lignes mobiles supplémentaires '+N[m]+'</b> (par ligne, HT/mois) :<br>1 ligne : '+fm(p)+' · 2 à 5 lignes (−10 %) : '+fm(p*0.9)+' · 6 à 9 lignes (−20 %) : '+fm(p*0.8)+'</div>';}
+  
   e.innerHTML=h+'</div>';
  }
  ['offreLb','lbMob','lbTerm'].forEach(function(n){f.elements[n].addEventListener('change',maj);});
