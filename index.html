@@ -441,7 +441,7 @@ setType(null);
  sel.addEventListener('change',m);m();})();
 </script><script>
 (function(){
- var css=document.createElement('style');css.textContent='.cal{position:absolute;z-index:50;top:100%;right:0;margin-top:4px;background:#fff;border:1px solid #ccc;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.2);padding:10px;width:290px;font-size:15px;color:#111}.cal .h{display:flex;align-items:center;justify-content:space-between;font-weight:bold;margin-bottom:6px}.cal .h button{margin:0;width:38px;padding:4px;font-size:18px;background:#eee;color:#111}.cal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.cal .w{color:#888;font-size:12px;padding:3px 0}.cal .d{margin:0;padding:8px 0;border-radius:8px;background:#fff;color:#111;font-size:15px;border:1px solid transparent}.cal .d.x{color:#bbb;background:#fff}.cal .d.t{background:#f60;color:#fff;font-weight:bold}.cal .d.s{border-color:#111;font-weight:bold}.cal .j{margin-top:8px;font-size:13px;color:#f60;text-align:center}';document.head.appendChild(css);
+ var css=document.createElement('style');css.textContent='.cal{position:absolute;z-index:50;top:100%;right:0;margin-top:4px;background:#fff;border:1px solid #ccc;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.2);padding:10px;width:290px;font-size:15px;color:#111}.cal .h{display:flex;align-items:center;justify-content:space-between;font-weight:bold;margin-bottom:6px}.cal .h button{margin:0;width:38px;padding:4px;font-size:18px;background:#eee;color:#111}.cal,.cal button{touch-action:manipulation}.cal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.cal .w{color:#888;font-size:12px;padding:3px 0}.cal .d{margin:0;padding:8px 0;border-radius:8px;background:#fff;color:#111;font-size:15px;border:1px solid transparent}.cal .d.x{color:#bbb;background:#fff}.cal .d.t{background:#f60;color:#fff;font-weight:bold}.cal .d.s{border-color:#111;font-weight:bold}.cal .j{margin-top:8px;font-size:13px;color:#f60;text-align:center}';document.head.appendChild(css);
  var M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],J=['L','M','M','J','V','S','D'],p=function(x){return String(x).padStart(2,'0')};
  var T=new Date();T=new Date(T.getFullYear(),T.getMonth(),T.getDate());
  ['rdvDate','date'].forEach(function(n){
@@ -469,8 +469,8 @@ setType(null);
   }
   b.onclick=function(e){e.stopPropagation();if(pop){close();return;}
    var m=t.value.match(/^(\d\d)\/(\d\d)\/(\d{4})$/);cur=m?new Date(+m[3],+m[2]-1,1):new Date(T.getFullYear(),T.getMonth(),1);
-   pop=document.createElement('div');pop.className='cal';w.appendChild(pop);draw();};
-  document.addEventListener('click',function(e){if(pop&&!pop.contains(e.target))close();});
+   pop=document.createElement('div');pop.className='cal';['click','touchstart','pointerdown','mousedown'].forEach(function(ev){pop.addEventListener(ev,function(x){x.stopPropagation();});});w.appendChild(pop);draw();};
+  document.addEventListener('click',function(){close();});
  });
 })();
 </script></body></html>
