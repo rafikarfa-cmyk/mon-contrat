@@ -68,7 +68,7 @@ button{margin-top:12px;width:100%;padding:13px;font-size:17px;background:#f60;co
 <div class="r"><div><label>Tél. pro</label><input name="gTel" inputmode="tel"></div><div><label>Tél. mobile</label><input name="gMobile" inputmode="tel"></div></div>
 <div class="r"><div><label>Fax</label><input name="gFax" inputmode="tel"></div><div><label>Adresse mail</label><input name="gMail" type="email"></div></div>
 <h3>2. Mon abonnement (tarifs en € HT)</h3>
-<div data-for="lb"><label>Offre choisie</label><select name="offreLb"><option value="">Aucune</option><option value="lpf">Livebox Pro Fibre – engagement 12 mois (40 € HT/mois pendant 6 mois puis 50 €)</option><option value="opf">Open Pro Fibre – engagement 24 mois (30 € HT/mois pendant 6 mois puis 40 €, 1 ligne mobile incluse)</option><option value="lpfa">Livebox Pro Fibre Avancé – engagement 24 mois (46 € HT/mois pendant 6 mois puis 60 €)</option><option value="opfa">Open Pro Fibre Avancé – engagement 24 mois (36 € HT/mois pendant 6 mois puis 50 €, 1 ligne mobile incluse)</option></select>
+<div data-for="lb"><label>Offre choisie</label><select name="offreLb"><option value="">Aucune</option><option value="lpf">Livebox Pro Fibre – engagement 12 mois (40 € HT/mois pendant 6 mois puis 50 €)</option><option value="opf">Open Pro Fibre – engagement 24 mois</option><option value="lpfa">Livebox Pro Fibre Avancé – engagement 24 mois (46 € HT/mois pendant 6 mois puis 60 €)</option><option value="opfa">Open Pro Fibre Avancé – engagement 24 mois</option></select>
 <div id="lbOpen" style="display:none"><div class="r"><div><label>Forfait mobile inclus</label><select name="lbMob"><option value="">Choisir…</option><option value="vx">initial voix – voix seule, sans data</option><option value="in">initial – 5 Go</option><option value="es">essentiel – 30 Go</option><option value="eq">équilibre – 250 Go</option><option value="it">intense – 350 Go (Europe/USA/Canada)</option><option value="tr">travel – 500 Go (Europe/USA/Canada)</option></select></div><div><label>Terminal mobile</label><select name="lbTerm"><option value="avec">Avec terminal – 24 mois</option><option value="sans">Sans terminal (forfait seul) – 12 mois</option></select></div></div>
 <div id="lbPrix" style="font-size:13px;color:#444;margin-top:6px"></div></div>
 <div style="font-size:13px;color:#444;margin-top:6px">Open Pro : la case de l'offre est cochée et le forfait mobile choisi est écrit dans la case « Offre(s) Open Pro souscrite(s) ».</div></div>
@@ -419,7 +419,11 @@ setType(null);
  function maj(){
   var v=f.elements.offreLb.value,o=(v==='opf'||v==='opfa');document.getElementById('lbOpen').style.display=o?'block':'none';
   var m=f.elements.lbMob.value,t=f.elements.lbTerm.value,e=document.getElementById('lbPrix');
-  e.textContent=o?('Pack '+(v==='opf'?'Open Pro Fibre : 30 € HT/mois pendant 6 mois puis 40 €':'Open Pro Fibre Avancé : 36 € HT/mois pendant 6 mois puis 50 €')+', 1 ligne mobile incluse.'+(m?' Forfait choisi : '+F[t][m]+' € HT/mois par ligne supplémentaire ('+(t==='avec'?'avec terminal, 24':'sans terminal, 12')+' mois). −10 % dès 2 lignes, −20 % dès 6 lignes.':'')):'';
+  var N={vx:'initial voix',in:'initial',es:'essentiel',eq:'équilibre',it:'intense',tr:'travel'},D={vx:'voix seule, sans data',in:'5 Go',es:'30 Go',eq:'250 Go',it:'350 Go',tr:'500 Go'},fm=function(x){return x.toFixed(2).replace('.',',').replace(',00','')+' €'};
+  if(!o){e.innerHTML='';return;}
+  var a=v==='opf'?[30,40]:[36,50],h='<div style="border:2px solid #f60;border-radius:8px;padding:10px 12px;margin-top:8px;background:#fff8f2;color:#111;font-size:14px;line-height:1.5"><b>Pack '+(v==='opf'?'Open Pro Fibre':'Open Pro Fibre Avancé')+' – engagement 24 mois</b><br>Mois 1 à 6 : <b>'+a[0]+' € HT/mois</b><br>À partir du 7e mois : <b>'+a[1]+' € HT/mois</b><br>Inclus : 1 ligne mobile'+(m?' <b>'+N[m]+'</b> ('+D[m]+', '+(t==='avec'?'avec terminal, 24':'sans terminal, 12')+' mois)':' (choisis le forfait ci-dessus)');
+  if(m){var p=F[t][m];h+='<div style="margin-top:6px"><b>Lignes mobiles supplémentaires '+N[m]+'</b> (par ligne, HT/mois) :<br>1 ligne : '+fm(p)+' · 2 à 5 lignes (−10 %) : '+fm(p*0.9)+' · 6 à 9 lignes (−20 %) : '+fm(p*0.8)+'</div>';}
+  e.innerHTML=h+'</div>';
  }
  ['offreLb','lbMob','lbTerm'].forEach(function(n){f.elements[n].addEventListener('change',maj);});
  maj();
