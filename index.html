@@ -439,4 +439,17 @@ setType(null);
 (function(){var f=document.getElementById('f'),sel=f.elements.rdvType,row=document.getElementById('ptoBox').nextElementSibling;
  function m(){var v=sel.value;row.style.display='';document.getElementById('ptoBox').style.display=(v==='pto')?'block':'none';}
  sel.addEventListener('change',m);m();})();
+</script><script>
+(function(){
+ ['rdvDate','date'].forEach(function(n){
+  var t=document.getElementById('f').elements[n];if(!t)return;
+  var w=document.createElement('div');w.className='arow';w.style.position='relative';t.parentNode.insertBefore(w,t);w.appendChild(t);
+  var b=document.createElement('button');b.type='button';b.className='geo';b.textContent='📅';b.title='Choisir dans le calendrier';
+  var c=document.createElement('input');c.type='date';c.tabIndex=-1;c.style.cssText='position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none';
+  if(n==='rdvDate'){var d=new Date(),p=function(x){return String(x).padStart(2,'0')};c.min=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+  b.onclick=function(){var m=t.value.match(/^(\d\d)\/(\d\d)\/(\d{4})$/);if(m)c.value=m[3]+'-'+m[2]+'-'+m[1];try{c.showPicker();}catch(e){c.focus();c.click();}};
+  c.onchange=function(){if(!c.value)return;var q=c.value.split('-');t.value=q[2]+'/'+q[1]+'/'+q[0];t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}));};
+  w.appendChild(b);w.appendChild(c);
+ });
+})();
 </script></body></html>
