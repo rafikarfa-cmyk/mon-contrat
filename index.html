@@ -438,8 +438,10 @@ setType(null);
   var m=f.elements.lbMob.value,t=f.elements.lbTerm.value,e=document.getElementById('lbPrix');
   var N={vx:'initial voix',in:'initial',es:'essentiel',eq:'équilibre',it:'intense',tr:'travel'},D={vx:'voix seule, sans data',in:'5 Go',es:'30 Go',eq:'250 Go',it:'350 Go',tr:'500 Go'},fm=function(x){return x.toFixed(2).replace('.',',').replace(',00','')+' €'};
   if(!o){e.innerHTML='';return;}
-  var a=v==='opf'?[30,40]:[36,50],h='<div style="border:2px solid #f60;border-radius:8px;padding:10px 12px;margin-top:8px;background:#fff8f2;color:#111;font-size:14px;line-height:1.5"><b>Pack '+(v==='opf'?'Open Pro Fibre':'Open Pro Fibre Avancé')+' – engagement 24 mois</b><br>Mois 1 à 6 : <b>'+a[0]+' € HT/mois</b><br>À partir du 7e mois : <b>'+a[1]+' € HT/mois</b><br>Inclus : 1 ligne mobile'+(m?' <b>'+N[m]+'</b> ('+D[m]+', '+(t==='avec'?'avec terminal, 24':'sans terminal, 12')+' mois)':' (choisis le forfait ci-dessus)');
-  
+  var a=v==='opf'?[30,40]:[36,50],pm=m?F[t][m]:0,eng=(t==='avec'?'24':'12');
+  var h='<div style="border:2px solid #f60;border-radius:8px;padding:10px 12px;margin-top:8px;background:#fff8f2;color:#111;font-size:14px;line-height:1.6"><b>Pack '+(v==='opf'?'Open Pro Fibre':'Open Pro Fibre Avancé')+' – engagement 24 mois</b><br>Internet / fixe : <b>'+a[0]+' €</b> pendant 6 mois, puis <b>'+a[1]+' €</b> HT/mois<br>Livebox Pro en location : <b>+ 5 €</b> HT/mois<br>';
+  if(m){h+='Ligne mobile <b>'+N[m]+'</b> ('+D[m]+', '+(t==='avec'?'avec terminal':'sans terminal')+', engagement '+eng+' mois) : <b>+ '+fm(pm)+'</b> HT/mois<br><span style="display:block;border-top:1px solid #f60;margin-top:4px;padding-top:4px">Total : mois 1 à 6 : <b>'+fm(a[0]+5+pm)+' HT/mois</b> · à partir du 7e mois : <b>'+fm(a[1]+5+pm)+' HT/mois</b></span>';}
+  else{h+='Ligne mobile incluse : <i>choisis le forfait ci-dessus pour voir le total</i>';}
   e.innerHTML=h+'</div>';
  }
  ['offreLb','lbMob','lbTerm'].forEach(function(n){f.elements[n].addEventListener('change',maj);});
