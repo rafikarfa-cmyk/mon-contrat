@@ -4,7 +4,7 @@
 input,select{width:100%;padding:9px;font-size:16px;border:1px solid #bbb;border-radius:6px;box-sizing:border-box}.r{display:flex;gap:8px}.r>div{flex:1}
 .ck{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:10px}.ck input{width:auto;margin-top:3px}
 canvas{width:100%;height:160px;border:2px dashed #f60;border-radius:8px;touch-action:none;background:#fff}
-button{margin-top:12px;width:100%;padding:13px;font-size:17px;background:#f60;color:#fff;border:0;border-radius:8px}button.g{background:#888;padding:8px;font-size:14px}.big{background:#f60;margin:8px 0;font-size:18px;line-height:1.3}.big small{font-size:13px;opacity:.9}.pf{display:none}.geo{background:#fff;color:#ff7900;border:1px solid #ff7900;border-radius:8px;padding:8px 12px;margin-top:6px;font-size:14px;width:auto}.geom{display:block;color:#666;margin-top:4px}</style></head><body>
+button{margin-top:12px;width:100%;padding:13px;font-size:17px;background:#f60;color:#fff;border:0;border-radius:8px}button.g{background:#888;padding:8px;font-size:14px}.big{background:#f60;margin:8px 0;font-size:18px;line-height:1.3}.big small{font-size:13px;opacity:.9}.pf{display:none}.arow{position:relative;display:flex;gap:8px;align-items:stretch}.arow input{flex:1;width:auto;min-width:0}.geo{background:#fff;color:#ff7900;border:1px solid #ff7900;border-radius:8px;padding:0 14px;margin:0;font-size:20px;width:auto;cursor:pointer}.geom{display:block;color:#666;margin-top:4px}.sug{position:absolute;left:0;right:0;top:100%;z-index:50;margin:2px 0 0;padding:0;list-style:none;background:#fff;border:1px solid #ccc;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.15);max-height:260px;overflow:auto}.sug li{padding:10px 12px;border-bottom:1px solid #eee;cursor:pointer;font-size:15px}.sug li:last-child{border-bottom:0}.sug li:hover{background:#fff1e6}.sug small{color:#666;display:inline}</style></head><body>
 <h2 id="ttl">Contrat – formulaire client</h2>
 <div id="start"><p style="font-size:16px">Quel contrat veux-tu remplir ?</p>
 <button type="button" class="big" data-t="part">Particulier<br><small>Livebox Fibre / Mobile</small></button>
@@ -16,7 +16,7 @@ button{margin-top:12px;width:100%;padding:13px;font-size:17px;background:#f60;co
 <h3>1. Coordonnées</h3>
 <label>Civilité</label><select name="civilite"><option value="M">M.</option><option value="Mme">Mme</option></select>
 <div class="r"><div><label>Nom</label><input name="nom" required></div><div><label>Prénom</label><input name="prenom" required></div></div>
-<label>Adresse</label><input name="adresse" required><button type="button" class="geo" data-a="adresse" data-v="ville" data-c="codePostal">📍 Ma position (carte)</button><small class="geom"></small>
+<label>Adresse</label><div class="arow"><input name="adresse" required autocomplete="off"><button type="button" class="geo" data-a="adresse" data-v="ville" data-c="codePostal" title="Utiliser ma position">📍</button></div><small class="geom"></small>
 <div class="r"><div><label>Bât.</label><input name="batiment"></div><div><label>Étage</label><input name="etage"></div><div><label>Esc.</label><input name="escalier"></div><div><label>N° porte</label><input name="porte"></div></div>
 <div class="r"><div><label>Ville</label><input name="ville" required></div><div><label>Code postal</label><input name="codePostal" inputmode="numeric" maxlength="5" required></div></div>
 <div class="r"><div><label>Téléphone fixe</label><input name="telephone" inputmode="tel"></div><div><label>Mobile</label><input name="mobile" inputmode="tel" required></div></div>
@@ -52,7 +52,7 @@ button{margin-top:12px;width:100%;padding:13px;font-size:17px;background:#f60;co
 <div class="r"><div><label>Nom</label><input name="proNom" required></div><div><label>Prénom</label><input name="proPrenom" required></div></div>
 <label>Société</label><input name="proSociete" required>
 <label>N° de SIRET</label><input name="proSiret" inputmode="numeric" required>
-<label>Adresse d'installation</label><input name="proAdr" required><button type="button" class="geo" data-a="proAdr" data-v="proVille" data-c="proCp">📍 Ma position (carte)</button><small class="geom"></small>
+<label>Adresse d'installation</label><div class="arow"><input name="proAdr" required autocomplete="off"><button type="button" class="geo" data-a="proAdr" data-v="proVille" data-c="proCp" title="Utiliser ma position">📍</button></div><small class="geom"></small>
 <div class="r"><div><label>Bât.</label><input name="proBat"></div><div><label>Étage</label><input name="proEtage"></div><div><label>Esc.</label><input name="proEsc"></div><div><label>N° porte</label><input name="proPorte"></div></div>
 <div class="r"><div><label>Ville</label><input name="proVille" required></div><div><label>Code postal</label><input name="proCp" inputmode="numeric" maxlength="5" required></div></div>
 <div class="r"><div><label>Tél. professionnel</label><input name="proTel" inputmode="tel"></div><div><label>Fax</label><input name="proFax" inputmode="tel"></div></div>
@@ -312,7 +312,7 @@ setType(null);
   var sc=document.createElement('script');sc.src=LJS;sc.onload=cb;sc.onerror=function(){cb(true);};document.head.appendChild(sc);
  }
  document.querySelectorAll('.geo').forEach(function(btn){
-  var f=document.getElementById('f'),msg=btn.nextElementSibling,mapDiv=document.createElement('div'),map=null,mk=null;
+  var f=document.getElementById('f'),msg=btn.parentNode.nextElementSibling,mapDiv=document.createElement('div'),map=null,mk=null;
   mapDiv.style.cssText='display:none;height:240px;margin-top:8px;border-radius:10px;border:1px solid #ccc';
   msg.parentNode.insertBefore(mapDiv,msg.nextSibling);
   function fill(lat,lon){
@@ -349,6 +349,42 @@ setType(null);
     function(e){msg.textContent=e.code===1?'Localisation refusée : autorise-la dans le navigateur.':'Position introuvable.';},
     {enableHighAccuracy:true,timeout:15000});
   });
+ });
+})();
+</script><script>
+(function(){
+ var f=document.getElementById('f');
+ document.querySelectorAll('.geo').forEach(function(btn){
+  var inp=f.elements[btn.dataset.a],ul=document.createElement('ul'),t=null,last='';
+  ul.className='sug';ul.style.display='none';inp.parentNode.appendChild(ul);
+  function hide(){ul.style.display='none';}
+  inp.addEventListener('input',function(){
+   clearTimeout(t);var q=inp.value.trim();
+   if(q.length<4){hide();return;}
+   t=setTimeout(function(){
+    last=q;
+    fetch('https://api-adresse.data.gouv.fr/search/?autocomplete=1&limit=6&q='+encodeURIComponent(q)).then(function(r){return r.json();}).then(function(j){
+     if(q!==last)return;
+     var fs=j.features||[];ul.innerHTML='';
+     if(!fs.length){hide();return;}
+     fs.forEach(function(o){
+      var p=o.properties,li=document.createElement('li');
+      li.innerHTML='';li.appendChild(document.createTextNode(p.name+' '));
+      var sm=document.createElement('small');sm.textContent=p.postcode+' '+p.city;li.appendChild(sm);
+      li.addEventListener('mousedown',function(e){
+       e.preventDefault();
+       inp.value=p.name||'';
+       f.elements[btn.dataset.v].value=p.city||'';
+       f.elements[btn.dataset.c].value=p.postcode||'';
+       hide();
+      });
+      ul.appendChild(li);
+     });
+     ul.style.display='block';
+    }).catch(hide);
+   },300);
+  });
+  inp.addEventListener('blur',function(){setTimeout(hide,150);});
  });
 })();
 </script></body></html>
