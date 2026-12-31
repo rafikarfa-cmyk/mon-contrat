@@ -41,7 +41,7 @@ button{margin-top:12px;width:100%;padding:13px;font-size:17px;background:#f60;co
 <div id="omt" style="font-size:14px;margin-top:6px;color:#444"></div>
 <label class="ck"><input type="checkbox" name="activationRapide"> Le client souhaite bénéficier du service dès qu'il pourra être activé (facturation de l'usage si rétractation dans les 14 jours)</label>
 <h3>Rendez-vous d'installation (facultatif)</h3>
-<label>Type de rendez-vous</label><select name="rdvType"><option value="">Aucun</option><option value="raccordement">Raccordement fibre (logement pas encore raccordé)</option><option value="experte">Installation Experte (logement déjà raccordé – 109 €, en supplément)</option></select>
+<label>Type de rendez-vous</label><select name="rdvType"><option value="">Aucun</option><option value="raccordement">Raccordement fibre (logement pas encore raccordé)</option><option value="experte">Installation Experte (logement déjà raccordé – 109 €, en supplément)</option><option value="pto">Logement déjà raccordé – prise existante (client fibré chez un autre opérateur, sans rendez-vous)</option></select>
 <div class="r"><div><label>Date souhaitée</label><input name="rdvDate" class="dt" type="text" inputmode="numeric" placeholder="JJ/MM/AAAA" maxlength="10" autocomplete="off"></div><div><label>Créneau</label><select name="rdvCreneau"><option value="matin">8h-12h</option><option value="apres">14h-18h</option></select></div></div>
 <h3>4. Mode de paiement</h3>
 <select name="paiement"><option value="mensuel">Je choisirai mon mode de paiement mensuel auprès de mon service client</option><option value="reutilise">Client Orange : réutiliser mes coordonnées bancaires</option></select>
@@ -138,7 +138,7 @@ async function remplirContrat(PDFLib, basePdfBytes, d){
       String(d.numeroConserve).replace(/\D/g,'').slice(0,10).split('').forEach((c,k)=>txt(pg,c,382+k*10.5,312,9));
       txt(pg,d.fai,168,340,9);
       String(d.rio||'').replace(/\s/g,'').slice(0,12).split('').forEach((c,k)=>txt(pg,c,568+k*10.7,340,9)); }
-    if(d.rdvType && d.rdvDate){
+    if(d.rdvType && d.rdvType!=='pto' && d.rdvDate){
       const dg=String(d.rdvDate).replace(/\D/g,'').slice(0,8).split('');
       const exp = d.rdvType==='experte';
       const xs = exp ? [376,388,409,421,443,454,465,476] : [372,384,405,417,439,450,461,472];
@@ -150,7 +150,7 @@ async function remplirContrat(PDFLib, basePdfBytes, d){
     }
     if(d.adresseFacturation) txt(pg,d.adresseFacturation,457,410,8.5);
     if(d.numeroClientOrange){ cross(pg,89,683); txt(pg,d.numeroClientOrange,460,679,9); }
-    if(d.pto){ cross(pg,89,771); txt(pg,d.pto,692,767,9.5); }
+    if(d.pto||d.rdvType==='pto'){ cross(pg,89,771); if(d.pto) txt(pg,d.pto,692,767,9.5); }
 
     // ---- signature (pages 74, 75, 76 = index 13,14,15) ----
     if(d.accepte || d.signature || d.faitA || d.date){}
