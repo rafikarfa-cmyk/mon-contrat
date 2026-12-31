@@ -142,7 +142,7 @@ async function remplirContrat(PDFLib, basePdfBytes, d){
       String(d.numeroConserve).replace(/\D/g,'').slice(0,10).split('').forEach((c,k)=>txt(pg,c,382+k*10.5,312,9));
       txt(pg,d.fai,168,340,9);
       String(d.rio||'').replace(/\s/g,'').slice(0,12).split('').forEach((c,k)=>txt(pg,c,568+k*10.7,340,9)); }
-    if(d.rdvType && (d.rdvType==='raccordement'||d.rdvType==='experte') && d.rdvDate){
+    if(d.rdvType && d.rdvType && d.rdvDate){
       const dg=String(d.rdvDate).replace(/\D/g,'').slice(0,8).split('');
       const exp = d.rdvType==='experte';
       const xs = exp ? [376,388,409,421,443,454,465,476] : [372,384,405,417,439,450,461,472];
@@ -154,7 +154,7 @@ async function remplirContrat(PDFLib, basePdfBytes, d){
     }
     if(d.adresseFacturation) txt(pg,d.adresseFacturation,457,410,8.5);
     if(d.numeroClientOrange){ cross(pg,89,683); txt(pg,d.numeroClientOrange,460,679,9); }
-    if(d.pto||d.rdvType==='pto'){ cross(pg,89,771); if(d.pto) txt(pg,d.pto,692,767,9.5); }
+    if(d.pto){ cross(pg,89,771); if(d.pto) txt(pg,d.pto,692,767,9.5); }
 
     // ---- signature (pages 74, 75, 76 = index 13,14,15) ----
     if(d.accepte || d.signature || d.faitA || d.date){}
@@ -436,6 +436,6 @@ setType(null);
  i.addEventListener('input',m);m();})();
 </script><script>
 (function(){var f=document.getElementById('f'),sel=f.elements.rdvType,row=sel.nextElementSibling;
- function m(){var v=sel.value;row.style.display=(v==='raccordement'||v==='experte')?'':'none';}
+ function m(){var v=sel.value;row.style.display='';}
  sel.addEventListener('change',m);m();})();
 </script></body></html>
