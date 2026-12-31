@@ -173,11 +173,12 @@ async function remplirContrat(PDFLib, basePdfBytes, d){
     }
   }
   // ---- offre Mobile (pages 68-70) : tarif "détenteur" si box Orange souscrite ou déjà client internet ----
-  if(d.offreMobile){
+  if(d.offreMobile||d.mobSupp){
     const detenteur = !!d.offre || !!d.numeroClientOrange;
-    const x={s20:308,s130:484,voyage:691}[d.offreMobile], y=detenteur?368:324.5;
-    if(x) for(const i of [7,8,9]){ const pg=pages[i]; if(!pg) continue;
-      cross(pg,x,y);
+    const cnt={}; (d.offreMobile?[d.offreMobile]:[]).concat(String(d.mobSupp||'').split(',').filter(Boolean)).slice(0,5).forEach(k=>cnt[k]=(cnt[k]||0)+1);
+    const y=detenteur?368:324.5;
+    for(const i of [7,8,9]){ const pg=pages[i]; if(!pg) continue;
+      for(const k in cnt){ const x={s20:308,s130:484,voyage:691}[k]; if(!x) continue; cross(pg,x,y); if(cnt[k]>1) txt(pg,'x'+cnt[k],x+122,y+4,10); }
       if(d.activationRapide) cross(pg,78,253.5);
     }
   }
@@ -511,5 +512,32 @@ setType(null);
  }
  setup('lb','lbOpen','offreLb',['opf','opfa']);
  setup('cp','cpOpen','offreCp',['cpo']);
+})();
+</script><script>
+(function(){
+ var f=document.getElementById('f'),om=document.getElementById('om'),box=document.getElementById('omt');
+ var N={s20:'Série Spéciale 20 Go',s130:'Série Spéciale 130 Go 5G+',voyage:'260 Go Voyage 5G+'},T={s20:[17.99,10.99],s130:[19.99,14.99],voyage:[34.99,29.99]};
+ var hid=document.createElement('input');hid.type='hidden';hid.name='mobSupp';
+ var wrap=document.createElement('div'),list=document.createElement('div'),add=document.createElement('button'),sum=document.createElement('div');
+ add.type='button';add.className='g';add.textContent='+ Ajouter un forfait mobile (5 maximum)';add.style.cssText='width:auto;padding:8px 12px;margin-top:8px';sum.style.cssText='font-size:14px;margin-top:8px';
+ wrap.append(list,add,sum,hid);box.parentNode.insertBefore(wrap,box.nextSibling);
+ function fm(x){return x.toFixed(2).replace('.',',')+' €';}
+ function upd(){
+  var v=[].slice.call(list.querySelectorAll('select')).map(function(x){return x.value;});
+  hid.value=v.join(',');
+  var all=(om.value?[om.value]:[]).concat(v);add.style.display=all.length>=5?'none':'';
+  if(all.length<2){sum.innerHTML='';return;}
+  var det=!!f.elements.offre.value||!!f.elements.numeroClientOrange.value.trim(),tot=0,h='<div style="border:2px solid #f60;border-radius:8px;padding:10px 12px;background:#fff8f2"><b>'+all.length+' forfaits mobiles</b> ('+(det?'tarif client détenteur':'tarif client non-détenteur')+')<br>';
+  all.forEach(function(m,i){var p=T[m][det?1:0];tot+=p;h+=(i+1)+'. '+N[m]+' : <b>'+fm(p)+'/mois</b><br>';});
+  sum.innerHTML=h+'<b>Total : '+fm(tot)+' TTC/mois</b></div>';
+ }
+ add.onclick=function(){
+  var all=(om.value?1:0)+list.children.length;if(all>=5)return;
+  var r=document.createElement('div');r.style.cssText='display:flex;gap:8px;margin-top:8px;align-items:center';
+  r.innerHTML='<select style="flex:1"><option value="s20">Série Spéciale 20 Go</option><option value="s130">Série Spéciale 130 Go 5G+</option><option value="voyage">260 Go Voyage 5G+</option></select><button type="button" class="g" style="width:auto;margin:0;padding:8px 12px">✕</button>';
+  r.querySelector('select').onchange=upd;r.querySelector('button').onclick=function(){r.remove();upd();};
+  list.appendChild(r);upd();
+ };
+ ['offre','numeroClientOrange','offreMobile'].forEach(function(n){f.elements[n].addEventListener('input',upd);f.elements[n].addEventListener('change',upd);});
 })();
 </script></body></html>
