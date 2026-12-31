@@ -71,7 +71,7 @@ button{margin-top:12px;width:100%;padding:13px;font-size:17px;background:#f60;co
 <div data-for="lb"><label>Offre choisie</label><select name="offreLb"><option value="">Aucune</option><option value="lpf">Livebox Pro Fibre – engagement 12 mois (40 € HT/mois pendant 6 mois puis 50 €)</option><option value="opf">Open Pro Fibre – engagement 24 mois</option><option value="lpfa">Livebox Pro Fibre Avancé – engagement 24 mois (46 € HT/mois pendant 6 mois puis 60 €)</option><option value="opfa">Open Pro Fibre Avancé – engagement 24 mois</option></select>
 <div style="font-size:13px;color:#444;margin-top:6px">Pour les offres Open Pro : seule la case de l'offre est cochée. Le forfait mobile Open Pro se complète à la main sur le PDF.</div></div>
 <div data-for="cp"><label>Offre choisie</label><select name="offreCp"><option value="">Aucune</option><option value="cpf">Connect Pro Fibre – 96 € HT/mois (une ligne fixe)</option><option value="cpo">Connect Pro Open Fibre – Connect Pro Fibre + 1 ligne mobile incluse</option></select>
-<div id="cpOpen" style="display:none"><div class="r"><div><label>Forfait mobile inclus</label><select name="cpMob"><option value="">Choisir…</option><option value="vx">initial voix</option><option value="in">initial</option><option value="es">essentiel</option><option value="eq">équilibre</option><option value="it">intense</option><option value="tr">travel</option></select></div><div><label>Terminal mobile</label><select name="cpTerm"><option value="avec">Avec acquisition d'un terminal</option><option value="sans">Sans terminal (forfait seul)</option></select></div></div>
+<div id="cpOpen" style="display:none"><div class="r"><div><label>Forfait mobile inclus</label><select name="cpMob"><option value="">Choisir…</option><option value="vx">initial voix – voix seule, sans data</option><option value="in">initial – 5 Go</option><option value="es">essentiel – 30 Go</option><option value="eq">équilibre – 250 Go</option><option value="it">intense – 350 Go (Europe/USA/Canada)</option><option value="tr">travel – 500 Go (Europe/USA/Canada)</option></select></div><div><label>Terminal mobile</label><select name="cpTerm"><option value="avec">Avec terminal – engagement 24 mois</option><option value="sans">Sans terminal (forfait seul) – engagement 12 mois</option></select></div></div>
 <div id="cpPrix" style="font-size:13px;color:#444;margin-top:6px"></div></div></div>
 </div>
 <h3>6. Signature</h3>
@@ -405,7 +405,7 @@ setType(null);
  function maj(){
   var o=f.elements.offreCp.value==='cpo';document.getElementById('cpOpen').style.display=o?'block':'none';
   var m=f.elements.cpMob.value,t=f.elements.cpTerm.value,e=document.getElementById('cpPrix');
-  e.textContent=(o&&m)?'Tarif : '+P[t][m]+' € HT/mois (engagement 24 mois selon le contrat).':'';
+  e.textContent=(o&&m)?'Tarif : '+P[t][m]+' € HT/mois (offre Connect Pro Open Fibre, forfait mobile '+(t==='avec'?'24':'12')+' mois).':'';
  }
  ['offreCp','cpMob','cpTerm'].forEach(function(n){f.elements[n].addEventListener('change',maj);});
  maj();
