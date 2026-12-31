@@ -29,7 +29,7 @@ button{margin-top:12px;width:100%;padding:13px;font-size:17px;background:#f60;co
 <div class="r"><div><label>Numéro à conserver</label><input name="numeroConserve" inputmode="tel"></div><div><label>Fournisseur actuel</label><input name="fai"></div></div>
 <label>RIO (12 caractères)</label><input name="rio" id="rio" maxlength="14" style="text-transform:uppercase"><div id="riom" style="font-size:13px"></div>
 <h3>2. Offre Fibre</h3>
-<label>Offre choisie</label><select name="offre"><option value="">Aucune</option><option value="lite">Série Spéciale Livebox Lite Fibre – 29,99 €/mois</option><option value="classic">Livebox Classic Fibre – 42,99 €/mois</option><option value="up">Livebox Up Fibre – 51,99 €/mois</option><option value="max">Livebox Max Fibre – 57,99 €/mois</option></select>
+<label>Offre choisie</label><select name="offre"><option value="">Aucune</option><option value="lite">Série Spéciale Livebox Lite Fibre – 29,99 €/mois</option><option value="classic">Livebox Classic Fibre – 42,99 €/mois</option><option value="up">Livebox Up Fibre – 51,99 €/mois</option><option value="max">Livebox Max Fibre – 57,99 €/mois</option><option value="cheat">Cheat_Code_Fibre_18_26 – 24,99 €/mois (18-26 ans)</option></select>
 <div style="font-size:13px;color:#444;margin-top:6px">Frais de mise en service de l'offre : <b>49 €</b> (appliqués si première souscription à une offre internet Orange).</div>
 <label class="ck"><input type="checkbox" checked disabled data-keep="1"> Livebox (3 €/mois, incluse) – case obligatoire, cochée automatiquement avec l'offre</label>
 <label class="ck"><input type="checkbox" name="decodeur4k"> Décodeur TV UHD 4K (frais d'activation du décodeur : 40 €)</label>
@@ -157,7 +157,7 @@ async function remplirContrat(PDFLib, basePdfBytes, d){
   }
   // ---- offre Fibre (pages 62-64) et équipements (pages 65-67) ----
   if(d.offre){
-    const pos={lite:[212.5,235],classic:[497.5,245],up:[624,245],max:[752,245]}[d.offre];
+    const pos={lite:[212.5,235],classic:[497.5,245],up:[624,245],max:[752,245],cheat:[425,726]}[d.offre];
     if(pos) for(const i of [1,2,3]) if(pages[i]) cross(pages[i],pos[0],pos[1]);
     for(const i of [4,5,6]){ const pg=pages[i]; if(!pg) continue;
       cross(pg,86,233);                                   // Livebox (case obligatoire, incluse)
