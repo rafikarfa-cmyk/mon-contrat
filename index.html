@@ -68,8 +68,10 @@ button{margin-top:12px;width:100%;padding:13px;font-size:17px;background:#f60;co
 <div class="r"><div><label>Tél. pro</label><input name="gTel" inputmode="tel"></div><div><label>Tél. mobile</label><input name="gMobile" inputmode="tel"></div></div>
 <div class="r"><div><label>Fax</label><input name="gFax" inputmode="tel"></div><div><label>Adresse mail</label><input name="gMail" type="email"></div></div>
 <h3>2. Mon abonnement (tarifs en € HT)</h3>
-<div data-for="lb"><label>Offre choisie</label><select name="offreLb"><option value="">Aucune</option><option value="lpf">Livebox Pro Fibre – engagement 12 mois (40 € HT/mois pendant 6 mois puis 50 €)</option><option value="opf">Open Pro Fibre – engagement 24 mois</option><option value="lpfa">Livebox Pro Fibre Avancé – engagement 24 mois (46 € HT/mois pendant 6 mois puis 60 €)</option><option value="opfa">Open Pro Fibre Avancé – engagement 24 mois</option></select>
-<div style="font-size:13px;color:#444;margin-top:6px">Pour les offres Open Pro : seule la case de l'offre est cochée. Le forfait mobile Open Pro se complète à la main sur le PDF.</div></div>
+<div data-for="lb"><label>Offre choisie</label><select name="offreLb"><option value="">Aucune</option><option value="lpf">Livebox Pro Fibre – engagement 12 mois (40 € HT/mois pendant 6 mois puis 50 €)</option><option value="opf">Open Pro Fibre – engagement 24 mois (30 € HT/mois pendant 6 mois puis 40 €, 1 ligne mobile incluse)</option><option value="lpfa">Livebox Pro Fibre Avancé – engagement 24 mois (46 € HT/mois pendant 6 mois puis 60 €)</option><option value="opfa">Open Pro Fibre Avancé – engagement 24 mois (36 € HT/mois pendant 6 mois puis 50 €, 1 ligne mobile incluse)</option></select>
+<div id="lbOpen" style="display:none"><div class="r"><div><label>Forfait mobile inclus</label><select name="lbMob"><option value="">Choisir…</option><option value="vx">initial voix – voix seule, sans data</option><option value="in">initial – 5 Go</option><option value="es">essentiel – 30 Go</option><option value="eq">équilibre – 250 Go</option><option value="it">intense – 350 Go (Europe/USA/Canada)</option><option value="tr">travel – 500 Go (Europe/USA/Canada)</option></select></div><div><label>Terminal mobile</label><select name="lbTerm"><option value="avec">Avec terminal – 24 mois</option><option value="sans">Sans terminal (forfait seul) – 12 mois</option></select></div></div>
+<div id="lbPrix" style="font-size:13px;color:#444;margin-top:6px"></div></div>
+<div style="font-size:13px;color:#444;margin-top:6px">Open Pro : la case de l'offre est cochée et le forfait mobile choisi est écrit dans la case « Offre(s) Open Pro souscrite(s) ».</div></div>
 <div data-for="cp"><label>Offre choisie</label><select name="offreCp"><option value="">Aucune</option><option value="cpf">Connect Pro Fibre – 96 € HT/mois (une ligne fixe)</option><option value="cpo">Connect Pro Open Fibre – Connect Pro Fibre + 1 ligne mobile incluse</option></select>
 <div id="cpOpen" style="display:none"><div class="r"><div><label>Forfait mobile inclus</label><select name="cpMob"><option value="">Choisir…</option><option value="vx">initial voix – voix seule, sans data</option><option value="in">initial – 5 Go</option><option value="es">essentiel – 30 Go</option><option value="eq">équilibre – 250 Go</option><option value="it">intense – 350 Go (Europe/USA/Canada)</option><option value="tr">travel – 500 Go (Europe/USA/Canada)</option></select></div><div><label>Terminal mobile</label><select name="cpTerm"><option value="avec">Avec terminal – engagement 24 mois</option><option value="sans">Sans terminal (forfait seul) – engagement 12 mois</option></select></div></div>
 <div id="cpPrix" style="font-size:13px;color:#444;margin-top:6px"></div></div></div>
@@ -287,6 +289,7 @@ async function remplirPro(PDFLib,bytes,d,kind){
   txt(pg,d.gNom,509,373);txt(pg,d.gPrenom,526,393);txt(pg,d.gTel,525,413);txt(pg,d.gMobile,544,432);txt(pg,d.gFax,501,452);txt(pg,d.gMail,556,472);
   if(kind==='lb'&&d.offreLb){
    const o={lpf:[229,539],opf:[395,539],lpfa:[530,539],opfa:[696,539]}[d.offreLb];if(o)X(pg,o[0],o[1]);
+   if((d.offreLb==='opf'||d.offreLb==='opfa')&&d.lbMob){const N={vx:'initial voix',in:'initial 5 Go',es:'essentiel 30 Go',eq:'équilibre 250 Go',it:'intense 350 Go',tr:'travel 500 Go'};txt(pg,N[d.lbMob]+(d.lbTerm==='sans'?' – sans terminal':' – avec terminal'),d.offreLb==='opf'?362:684,879,6.5);}
    if(d.offreLb==='lpf')X(pg,212.5,841.5);if(d.offreLb==='lpfa')X(pg,525,841.5);
   }
   if(kind==='cp'&&d.offreCp==='cpf')X(pg,468.5,954);
@@ -408,6 +411,17 @@ setType(null);
   e.textContent=(o&&m)?'Tarif : '+P[t][m]+' € HT/mois (offre Connect Pro Open Fibre, forfait mobile '+(t==='avec'?'24':'12')+' mois).':'';
  }
  ['offreCp','cpMob','cpTerm'].forEach(function(n){f.elements[n].addEventListener('change',maj);});
+ maj();
+})();
+</script><script>
+(function(){
+ var f=document.getElementById('f'),F={avec:{vx:14,in:24,es:35,eq:43,it:64,tr:129},sans:{vx:13,in:22,es:28,eq:34,it:57,tr:119}};
+ function maj(){
+  var v=f.elements.offreLb.value,o=(v==='opf'||v==='opfa');document.getElementById('lbOpen').style.display=o?'block':'none';
+  var m=f.elements.lbMob.value,t=f.elements.lbTerm.value,e=document.getElementById('lbPrix');
+  e.textContent=o?('Pack '+(v==='opf'?'Open Pro Fibre : 30 € HT/mois pendant 6 mois puis 40 €':'Open Pro Fibre Avancé : 36 € HT/mois pendant 6 mois puis 50 €')+', 1 ligne mobile incluse.'+(m?' Forfait choisi : '+F[t][m]+' € HT/mois par ligne supplémentaire ('+(t==='avec'?'avec terminal, 24':'sans terminal, 12')+' mois). −10 % dès 2 lignes, −20 % dès 6 lignes.':'')):'';
+ }
+ ['offreLb','lbMob','lbTerm'].forEach(function(n){f.elements[n].addEventListener('change',maj);});
  maj();
 })();
 </script></body></html>
