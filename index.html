@@ -75,6 +75,7 @@ button{margin-top:12px;width:100%;padding:13px;font-size:17px;background:#f60;co
 <div data-for="cp"><label>Offre choisie</label><select name="offreCp"><option value="">Aucune</option><option value="cpf">Connect Pro Fibre – 96 € HT/mois (une ligne fixe)</option><option value="cpo">Connect Pro Open Fibre – Connect Pro Fibre + 1 ligne mobile incluse</option></select>
 <div id="cpOpen" style="display:none"><div class="r"><div><label>Forfait mobile inclus</label><select name="cpMob"><option value="">Choisir…</option><option value="vx">initial voix – voix seule, sans data</option><option value="in">initial – 5 Go</option><option value="es">essentiel – 30 Go</option><option value="eq">équilibre – 250 Go</option><option value="it">intense – 350 Go (Europe/USA/Canada)</option><option value="tr">travel – 500 Go (Europe/USA/Canada)</option></select></div><div><label>Terminal mobile</label><select name="cpTerm"><option value="avec">Avec terminal – engagement 24 mois</option><option value="sans">Sans terminal (forfait seul) – engagement 12 mois</option></select></div></div>
 <div id="cpPrix" style="font-size:13px;color:#444;margin-top:6px"></div></div></div>
+<div class="r"><div><label>Lignes fixes supplémentaires (0 à 19) – 20 € HT/ligne/mois</label><input name="cpLf" type="number" min="0" max="19" inputmode="numeric" placeholder="0"></div><div><label>Total lignes supplémentaires</label><div id="cpLfT" style="padding:10px 0;font-weight:bold"></div></div></div>
 </div>
 <h3>6. Signature</h3>
 <div class="r"><div><label>Fait à</label><input name="faitA" required></div><div><label>Le (date du jour, modifiable)</label><input name="date" class="dt" type="text" inputmode="numeric" placeholder="JJ/MM/AAAA" maxlength="10" autocomplete="off" required></div></div>
@@ -293,6 +294,7 @@ async function remplirPro(PDFLib,bytes,d,kind){
    if(d.offreLb==='lpf')X(pg,212.5,841.5);if(d.offreLb==='lpfa')X(pg,525,841.5);
   }
   if(kind==='cp'&&d.offreCp==='cpf')X(pg,468.5,954);
+  if(kind==='cp'&&+d.cpLf>0){const n=Math.min(19,+d.cpLf);X(pg,340,1086);txt(pg,String(n),530,1089,9.5);txt(pg,'20',500,1110,9.5);txt(pg,String(n*20),690,1110,9.5);}
   if(kind==='cp'&&d.offreCp==='cpo'&&d.cpMob){const cx={vx:248,in:350,es:457,eq:565,it:673,tr:781}[d.cpMob],cy=d.cpTerm==='sans'?761:618;if(cx)X(pg,cx-32,cy);}
  }
  for(const i of cfg.sig){const pg=P[i];if(!pg)continue;
@@ -428,4 +430,8 @@ setType(null);
  ['offreLb','lbMob','lbTerm'].forEach(function(n){f.elements[n].addEventListener('change',maj);});
  maj();
 })();
+</script><script>
+(function(){var f=document.getElementById('f'),i=f.elements.cpLf,t=document.getElementById('cpLfT');
+ function m(){var n=Math.max(0,Math.min(19,parseInt(i.value)||0));t.textContent=n?n+' × 20 € = '+(n*20)+' € HT/mois':'';}
+ i.addEventListener('input',m);m();})();
 </script></body></html>
