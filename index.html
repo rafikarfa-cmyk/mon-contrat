@@ -70,8 +70,9 @@ button{margin-top:12px;width:100%;padding:13px;font-size:17px;background:#f60;co
 <h3>2. Mon abonnement (tarifs en € HT)</h3>
 <div data-for="lb"><label>Offre choisie</label><select name="offreLb"><option value="">Aucune</option><option value="lpf">Livebox Pro Fibre – engagement 12 mois (40 € HT/mois pendant 6 mois puis 50 €)</option><option value="opf">Open Pro Fibre – engagement 24 mois</option><option value="lpfa">Livebox Pro Fibre Avancé – engagement 24 mois (46 € HT/mois pendant 6 mois puis 60 €)</option><option value="opfa">Open Pro Fibre Avancé – engagement 24 mois</option></select>
 <div style="font-size:13px;color:#444;margin-top:6px">Pour les offres Open Pro : seule la case de l'offre est cochée. Le forfait mobile Open Pro se complète à la main sur le PDF.</div></div>
-<div data-for="cp"><label>Offre choisie</label><select name="offreCp"><option value="">Aucune</option><option value="cpf">Connect Pro Fibre – 96 € HT/mois (engagement 24 mois, une ligne fixe)</option></select>
-<div style="font-size:13px;color:#444;margin-top:6px">Les offres Connect Pro Open Fibre (avec forfait mobile) se complètent à la main sur le PDF.</div></div>
+<div data-for="cp"><label>Offre choisie</label><select name="offreCp"><option value="">Aucune</option><option value="cpf">Connect Pro Fibre – 96 € HT/mois (une ligne fixe)</option><option value="cpo">Connect Pro Open Fibre – Connect Pro Fibre + 1 ligne mobile incluse</option></select>
+<div id="cpOpen" style="display:none"><div class="r"><div><label>Forfait mobile inclus</label><select name="cpMob"><option value="">Choisir…</option><option value="vx">initial voix</option><option value="in">initial</option><option value="es">essentiel</option><option value="eq">équilibre</option><option value="it">intense</option><option value="tr">travel</option></select></div><div><label>Terminal mobile</label><select name="cpTerm"><option value="avec">Avec acquisition d'un terminal</option><option value="sans">Sans terminal (forfait seul)</option></select></div></div>
+<div id="cpPrix" style="font-size:13px;color:#444;margin-top:6px"></div></div></div>
 </div>
 <h3>6. Signature</h3>
 <div class="r"><div><label>Fait à</label><input name="faitA" required></div><div><label>Le (date du jour, modifiable)</label><input name="date" class="dt" type="text" inputmode="numeric" placeholder="JJ/MM/AAAA" maxlength="10" autocomplete="off" required></div></div>
@@ -289,6 +290,7 @@ async function remplirPro(PDFLib,bytes,d,kind){
    if(d.offreLb==='lpf')X(pg,212.5,841.5);if(d.offreLb==='lpfa')X(pg,525,841.5);
   }
   if(kind==='cp'&&d.offreCp==='cpf')X(pg,468.5,954);
+  if(kind==='cp'&&d.offreCp==='cpo'&&d.cpMob){const cx={vx:248,in:350,es:457,eq:565,it:673,tr:781}[d.cpMob],cy=d.cpTerm==='sans'?761:618;if(cx)X(pg,cx-32,cy);}
  }
  for(const i of cfg.sig){const pg=P[i];if(!pg)continue;
   txt(pg,d.faitA,120,cfg.sigY,10);
@@ -395,6 +397,17 @@ setType(null);
   el.innerHTML='Frais de mise en service de l\'offre : <b>'+(dec?'49':'39')+' €</b> '+(dec?'(avec décodeur TV : remplace les 40 € de frais d\'activation du décodeur)':'(sans décodeur TV : remise de 10 € incluse)')+' – appliqués si première souscription à une offre internet Orange.';
  }
  ['decodeur4k','decodeurOption'].forEach(function(n){f.elements[n].addEventListener('change',maj);});
+ maj();
+})();
+</script><script>
+(function(){
+ var f=document.getElementById('f'),P={avec:{vx:100,in:110,es:121,eq:129,it:150,tr:215},sans:{vx:99,in:108,es:114,eq:120,it:143,tr:205}};
+ function maj(){
+  var o=f.elements.offreCp.value==='cpo';document.getElementById('cpOpen').style.display=o?'block':'none';
+  var m=f.elements.cpMob.value,t=f.elements.cpTerm.value,e=document.getElementById('cpPrix');
+  e.textContent=(o&&m)?'Tarif : '+P[t][m]+' € HT/mois (engagement 24 mois selon le contrat).':'';
+ }
+ ['offreCp','cpMob','cpTerm'].forEach(function(n){f.elements[n].addEventListener('change',maj);});
  maj();
 })();
 </script></body></html>
