@@ -93,7 +93,7 @@ button{margin-top:12px;width:100%;padding:13px;font-size:17px;background:#f60;co
 <div data-for="lb"><label class="ck"><input type="checkbox" name="contenuNum"> Le client souhaite bénéficier des contenus numériques (sans support matériel) sans attendre l'expiration du délai de rétractation</label></div>
 </div>
 
-<label>Signature du client (obligatoire) – signer avec le doigt ou la souris</label>
+<label>Signature du client (facultative : sans signature, le PDF est rempli et le client signera plus tard) – signer avec le doigt ou la souris</label>
 <canvas id="sig"></canvas><button type="button" class="g" id="clr">Effacer la signature</button>
 <button type="submit">Télécharger le PDF rempli</button></form></div>
 <script>!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t=t||self).PDFLib={})}(this,(function(t){"use strict";
@@ -234,7 +234,6 @@ cv.addEventListener('pointermove',e=>{if(!dr)return;const[p,q]=pos(e);cx.lineTo(
 cv.addEventListener('pointerup',()=>dr=false);
 document.getElementById('clr').onclick=()=>{cx.clearRect(0,0,cv.width,cv.height);has=false;};
 document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();
- if(!has){alert('La signature du client est obligatoire.');return;}
  const fd=new FormData(e.target),d=Object.fromEntries(fd.entries());
  d.accepte=!!fd.get('accepte');
  d.naissance=dateDigits(d.naissance);
@@ -244,7 +243,7 @@ document.getElementById('f').addEventListener('submit',async e=>{e.preventDefaul
  d.rio=(d.rio||'').toUpperCase();
  if(d.rio&&!okRio(d.rio.replace(/\s/g,''))&&!confirm('Le RIO semble incorrect. Continuer quand même ?'))return;
  d.date=dateDigits(d.date);
- d.signature=cv.toDataURL('image/png');
+ d.signature=has?cv.toDataURL('image/png'):'';
  let bytes;try{const r=await fetch(CONF[TYPE].pdf+'?v=1');if(!r.ok)throw 0;bytes=new Uint8Array(await r.arrayBuffer());}catch(e){alert('Contrat introuvable : vérifie ta connexion internet.');return;}
  const out=await CONF[TYPE].fill(PDFLib,bytes,d);
  const fname='contrat_'+((d.nom||d.proSociete||d.proNom)||'client')+'.pdf';
